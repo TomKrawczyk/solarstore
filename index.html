@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magazyn energii z falownikiem — bez paneli | SolarStore</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css"><link rel="stylesheet" href="assets/nex.css"><link rel="stylesheet" href="assets/hero.css">
+</head><body>
+<div id="hdr"></div>
+<main>
+<section class="hero"><div class="wrap"><div class="hgrid">
+  <div>
+    <span class="eyebrow">Dotacja liczona od razu, bez telefonu</span>
+    <h1>Magazyn energii<br>z falownikiem.</h1>
+    <p class="lead">Sprzedajemy sam zestaw: falownik i magazyn jednej rodziny, bez paneli. Z montażem albo bez, Ty decydujesz na końcu.</p>
+    <div class="cta">
+      <a class="btn green" href="konfigurator.html">Konfiguruj zestaw</a>
+      <a class="btn line" href="#zestawy">Zobacz zestawy</a>
+    </div>
+    <div class="facts">
+      <div><b>6</b><span>zestawów rodzinnych</span></div>
+      <div><b>do 16 000 zł</b><span>dotacji</span></div>
+      <div><b>min. 10 kWh</b><span>magazyn do 5 kW</span></div>
+    </div>
+  </div>
+  <div class="pick"><label for="brandSel">Firma</label><select id="brandSel"></select></div>
+  <div class="calc" id="calcWrap">
+    <div class="top"><span class="lab">Moc falownika</span><span class="lab" id="setShort">—</span></div>
+    <div class="val"><span id="kwhVal">5</span> <small>kW</small></div>
+    <div class="set" id="batAuto" style="margin:-6px 0 10px;color:#5b6b7c">magazyn dobrany automatycznie: — kWh</div>
+    <div class="set" id="setName">Deye 5 kW + Felicity · 11,7 kWh</div>
+    <input class="range" type="range" id="kwh" min="0" max="5" step="1" value="0">
+    <div class="ticks"><span>moc minimalna</span><span>moc maksymalna</span></div>
+    <div class="lines">
+      <div class="ln"><span>Sprzęt netto</span><b id="pNet">—</b></div>
+      <div class="ln"><span>Montaż, okablowanie, backup, transport</span><b id="pSrv">—</b></div>
+      <div class="ln"><span>VAT 23%</span><b id="pVat">—</b></div>
+      <div class="ln sub"><span>Dotacja Przydomowe Magazyny Energii</span><b id="pSub">—</b></div>
+      <div class="ln sum"><span>Do zapłaty po dotacji</span><b id="pAfter">—</b></div>
+    </div>
+    <div class="cta"><a class="btn green" id="goConf" href="konfigurator.html">Konfiguruj ten zestaw</a></div>
+  </div>
+</div></div></section>
+<section class="wrap" style="padding-bottom:26px">
+  <div class="sect-title">Co dostajesz w zestawie z montażem</div>
+  <div class="card-set"><div class="visual">
+    <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Falownik i magazyn energii">
+      <rect x="18" y="34" width="96" height="122" rx="12" fill="#0b1f3a"/>
+      <rect x="30" y="50" width="72" height="26" rx="5" fill="#1e3a5f"/>
+      <circle cx="44" cy="112" r="6" fill="#12b76a"/><rect x="58" y="106" width="44" height="6" rx="3" fill="#2b4a72"/>
+      <rect x="34" y="126" width="64" height="6" rx="3" fill="#2b4a72"/>
+      <rect x="140" y="52" width="150" height="104" rx="12" fill="#f1f5f9" stroke="#dbe4ec" stroke-width="2"/>
+      <rect x="152" y="66" width="126" height="60" rx="8" fill="#fff" stroke="#dbe4ec"/>
+      <path d="M212 74 L196 104 H210 L202 126 L226 94 H212 Z" fill="#12b76a"/>
+      <rect x="152" y="134" width="52" height="8" rx="4" fill="#dbe4ec"/><rect x="212" y="134" width="66" height="8" rx="4" fill="#dbe4ec"/>
+      <path d="M120 95 H136" stroke="#c9d4de" stroke-width="4" stroke-linecap="round"/>
+      <rect x="300" y="70" width="44" height="86" rx="10" fill="#fff" stroke="#dbe4ec" stroke-width="2"/>
+      <path d="M316 88 h12 M316 104 h12 M316 120 h12" stroke="#12b76a" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+  </div><div class="body">
+    <span class="tag">W zestawie z montażem</span>
+    <h3 id="cardName">Deye 5 kW + Felicity</h3>
+    <div class="sub" id="cardSub">SUN-5K-SG03LP1 · 5 kW · 11,7 kWh · backup w cenie</div>
+    <ul>
+      <li><i>✓</i>Falownik hybrydowy i magazyn jednej rodziny</li>
+      <li><i>✓</i>Okablowanie i zabezpieczenia AC/DC</li>
+      <li><i>✓</i>Zasilanie awaryjne z przełącznicą</li>
+      <li><i>✓</i>Montaż, uruchomienie, transport</li>
+      <li><i>✓</i>Protokół i szkolenie z obsługi</li>
+    </ul>
+  </div></div>
+</section>
+<section id="zestawy" class="wrap" style="padding:26px 0 40px">
+  <div class="sect-title" style="margin-top:0">Zestawy</div>
+  <div class="kits" id="kits"></div>
+</section>
+<section class="wrap" style="padding:10px 0 56px">
+  <div class="sect-title">Jak to działa</div>
+  <div class="kits" id="steps"></div>
+</section>
+</main>
+<div id="ftr"></div>
+<script src="assets/data.js"></script><script src="assets/engine.js"></script>
+<script src="assets/store.js"></script><script src="assets/ui.js"></script>
+<script src="assets/home.js"></script>
+</body></html>

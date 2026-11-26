@@ -1,0 +1,51 @@
+.hero{background:#fff!important;color:var(--ink)!important;padding:44px 0 20px}
+.hero .hgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:start}
+@media(max-width:960px){.hero .hgrid{grid-template-columns:1fr;gap:28px}}
+.hero h1{font-size:52px;line-height:1.06;letter-spacing:-1.6px;margin:18px 0 16px;font-weight:700;color:#0a0f14}
+@media(max-width:700px){.hero h1{font-size:34px;letter-spacing:-1px}}
+.hero .lead{font-size:17px;color:#4a5768;max-width:520px;margin:0 0 26px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .facts{display:flex;gap:26px;margin-top:30px;padding-top:22px;border-top:1px solid #e9edf1}
+.hero .facts div b{display:block;font-size:20px;color:#0a0f14}
+.hero .facts div span{font-size:12.5px;color:#6b7787}
+.calc{background:#fff;border:1px solid #e6e9ee;border-radius:20px;padding:26px 26px 22px;box-shadow:0 20px 50px rgba(10,15,20,.07)}
+.calc .top{display:flex;justify-content:space-between;align-items:baseline}
+.calc .lab{font-size:12px;letter-spacing:.9px;text-transform:uppercase;color:#6b7787;font-weight:600}
+.calc .val{font-size:34px;font-weight:700;letter-spacing:-1px;color:#0a0f14;margin:6px 0 2px}
+.calc .val small{font-size:15px;font-weight:600;color:#6b7787;letter-spacing:0}
+.calc .set{font-size:13.5px;color:#4a5768}
+.range{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:12px 0 0}
+.range::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:#e8edf1}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#12b76a;border:4px solid #fff;box-shadow:0 3px 10px rgba(18,183,106,.4);cursor:pointer}
+.range::-moz-range-track{height:6px;border-radius:99px;background:#e8edf1}
+.range::-moz-range-thumb{width:22px;height:22px;border:4px solid #fff;border-radius:50%;background:#12b76a}
+.ticks{display:flex;justify-content:space-between;font-size:11.5px;color:#8b95a3;margin:2px 0 18px}
+.lines{border-top:1px solid #eef1f4;padding-top:14px}
+.lines .ln{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;color:#4a5768}
+.lines .ln b{color:#0a0f14;font-weight:600}
+.lines .ln.sum{border-top:1px solid #eef1f4;margin-top:8px;padding-top:12px;font-size:15px}
+.lines .ln.sum b{font-size:24px;letter-spacing:-.6px}
+.lines .ln.sub b{color:#0b6b3f}
+.calc .cta{margin-top:16px}
+.calc .cta .btn{width:100%}
+.card-set{background:#fff;border:1px solid #e6e9ee;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(10,15,20,.07)}
+.card-set .visual{background:#f4f7f6;padding:26px;display:grid;place-items:center}
+.card-set .visual svg{width:100%;max-width:340px;height:auto}
+.card-set .body{padding:22px 24px 24px}
+.card-set .tag{display:inline-block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#0b6b3f;background:#eafaf1;border:1px solid #c9f0da;border-radius:6px;padding:4px 9px;margin-bottom:10px}
+.card-set h3{font-size:22px;margin:0 0 4px;letter-spacing:-.5px}
+.card-set .sub{font-size:13px;color:#6b7787;margin-bottom:14px}
+.card-set ul{list-style:none;margin:0;padding:0}
+.card-set li{display:flex;gap:10px;font-size:13.5px;color:#3d4a58;padding:5px 0}
+.card-set li i{flex:0 0 16px;width:16px;height:16px;border-radius:50%;background:#12b76a;color:#fff;font-style:normal;font-size:10px;display:grid;place-items:center;margin-top:3px}
+.sect-title{font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:#6b7787;font-weight:600;margin:44px 0 14px}
+.brands{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 16px}
+@media(max-width:760px){.brands{grid-template-columns:repeat(2,1fr)}}
+.brand{border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;background:#fff;transition:.15s}
+.brand b{display:block;font-size:14px}
+.brand span{font-size:11.5px;color:#6b7787}
+.brand:hover{border-color:#bcd6c6}
+.brand.sel{border-color:var(--green);background:#f2fbf5;box-shadow:0 0 0 1px var(--green) inset}
+.pick{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.pick label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6b7787;font-weight:600}
+.pick select{flex:1;appearance:none;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%236b7787' stroke-width='1.6' fill='none'/></svg>") no-repeat right 14px center;cursor:pointer}

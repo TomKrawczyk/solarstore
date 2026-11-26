@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konfigurator — falownik i magazyn | SolarStore</title>
+<link href="assets/app.css" rel="stylesheet"><link href="assets/nex.css" rel="stylesheet">
+<script src="assets/data.js"></script><script src="assets/engine.js"></script>
+<script src="assets/store.js"></script><script src="assets/ui.js"></script>
+</head><body>
+<div id="hdr"></div>
+<main class="wrap narrow">
+  <div class="steps"><span id="s1dot" class="dot on"></span><span class="bar"></span><span id="s2dot" class="dot"></span><span class="bar"></span><span id="s3dot" class="dot"></span>
+    <span class="steptxt" id="steptxt">Krok 1 z 3 · wybór zestawu</span></div>
+  <section id="stage"></section>
+</main>
+<div class="dock">
+  <div><div class="lbl">Zestaw netto</div><div class="sum" id="dockSum">—</div></div>
+  <button class="btn" id="nextBtn">Dalej</button>
+</div>
+<div id="ftr"></div>
+<script>
+const db = Store.mergedDB(DB);
+let step = 1;
+let cfg = Store.get("cfg", { setId: null, variantId: null, mode: "install", ups: true, subsidyId: "d0" });
+const qs = new URLSearchParams(location.search);
+if (qs.get("set")) { cfg.setId = qs.get("set"); cfg.variantId = null; }
+if (qs.get("variant")) { cfg.variantId = qs.get("variant"); }
+
+function price() {
+  if (!cfg.setId) return 0;
+  const r = SolarEngine.compute(db, cfg);
+  return r.totals.netto;
+}
+function paint() {
+  const stage = document.getElementById("stage");
+  const set = SolarEngine.setById(db, cfg.setId);
+  document.getElementById("steptxt").textContent = step === 1 ? "Krok 1 z 3 · wybór zestawu" : "Krok 2 z 3 · pojemność magazynu";
+  document.getElementById("s1dot").className = "dot " + (step >= 1 ? "on" : "");
+  document.getElementById("s2dot").className = "dot " + (step >= 2 ? "on" : "");
+  document.getElementById("s3dot").className = "dot";
+  document.getElementById("nextBtn").textContent = step === 1 ? "Wybierz pojemność" : "Przejdź do montażu";
+
+  if (step === 1) {
+    stage.innerHTML = `<h1>Jaki zestaw?</h1><p class="lead">Falownik i magazyn dobrane w jednej rodzinie, więc nie musisz sprawdzać zgodności. Wszystko bez paneli PV.</p>
+    <div class="opts">` + db.sets.filter(s => s.active !== false).map(s => {
+      const inv = SolarEngine.byId(db, s.inverterId);
+      const v0 = s.variants[0];
+      const r = SolarEngine.compute(db, { setId: s.id, variantId: v0.id, mode: "install", ups: true, subsidyId: "d0" });
+      return `<button class="opt ${cfg.setId === s.id ? "sel" : ""}" onclick="pickSet('${s.id}')">
+        <div class="oi"><b>${s.name}</b><span>${s.tagline}</span>
+        <em>${inv.kw} kW · ${inv.phases}-faz. · ${s.variants.map(v => v.kwh).join(" / ")} kWh</em></div>
+        <div class="op">${UI.fmt(r.totals.brutto)}<small>brutto z montażem</small></div></button>`;
+    }).join("") + `</div>`;
+  } else {
+    const inv = SolarEngine.byId(db, set.inverterId);
+    stage.innerHTML = `<h1>Jaka pojemność magazynu?</h1><p class="lead">${set.name}. Falownik ${inv.brand} ${inv.model}, ${inv.kw} kW, ${inv.phases}-fazowy, magazyn ${inv.batteryType}.</p>
+    <div class="opts">` + set.variants.map(v => {
+      const bat = SolarEngine.byId(db, v.batteryId);
+      const r = SolarEngine.compute(db, { setId: set.id, variantId: v.id, mode: cfg.mode, ups: cfg.ups, subsidyId: cfg.subsidyId });
+      return `<button class="opt ${cfg.variantId === v.id ? "sel" : ""}" onclick="pickVar('${v.id}')">
+        <div class="oi"><b>${v.kwh} kWh</b><span>${bat.brand} ${bat.model}</span><em>${r.savings} zł oszczędności rocznie (szac.)</em></div>
+        <div class="op">${UI.fmt(v.priceNet)}<small>netto, sprzęt</small></div></button>`;
+    }).join("") + `</div>`;
+  }
+  document.getElementById("dockSum").textContent = cfg.setId ? UI.fmt(price()) : "—";
+}
+function pickSet(id) { cfg.setId = id; cfg.variantId = SolarEngine.setById(db, id).variants[0].id; Store.set("cfg", cfg); paint(); }
+function pickVar(id) { cfg.variantId = id; Store.set("cfg", cfg); paint(); }
+document.getElementById("nextBtn").onclick = () => {
+  if (step === 1) { if (!cfg.setId) return UI.toast("Wybierz zestaw"); step = 2; paint(); return; }
+  if (!cfg.variantId) return UI.toast("Wybierz pojemność");
+  Store.set("cfg", cfg);
+  if (window.__BUNDLE) { location.hash = "#zakup"; } else { location.href = "zakup.html"; }
+};
+UI.chrome("konfigurator");
+if (cfg.setId) { step = 2; }
+paint();
+</script></body></html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koszyk i zamówienie | SolarStore</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css"><link rel="stylesheet" href="assets/nex.css"></head>
+<body>
+<main class="wrap section">
+  <h2>Koszyk</h2>
+  <p class="sub">Sprawdź konfiguracje, uzupełnij dane i złóż zamówienie.</p>
+  <div class="kalk">
+    <div>
+      <div class="panel" id="cart"></div>
+      <div class="panel" style="margin-top:18px">
+        <h3>Dane do zamówienia</h3>
+        <div class="grid c2" style="margin-top:12px">
+          <div><label class="field">Imię i nazwisko</label><input type="text" id="f_name" placeholder="Jan Kowalski"></div>
+          <div><label class="field">E-mail</label><input type="email" id="f_email" placeholder="jan@example.com"></div>
+          <div><label class="field">Telefon</label><input type="text" id="f_phone" placeholder="+48 600 000 000"></div>
+          <div><label class="field">Adres instalacji</label><input type="text" id="f_addr" placeholder="ul. Przykładowa 1, 00-000 Miasto"></div>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <button class="btn" onclick="checkout()">Złóż zamówienie</button>
+          <button class="btn light" style="border:1px solid #cbd5e1" onclick="window.print()">Wydrukuj ofertę</button>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:18px"><h3>Twoje zamówienia</h3><div id="orders"></div></div>
+    </div>
+    <aside class="panel summary" id="sum"></aside>
+  </div>
+</main>
+<script src="assets/data.js"></script><script src="assets/engine.js"></script>
+<script src="assets/store.js"></script><script src="assets/ui.js"></script>
+<script>
+UI.chrome("koszyk.html");
+function paint() {
+  const cart = Store.get("cart", []);
+  document.getElementById("cart").innerHTML = cart.length
+    ? `<table class="tbl"><thead><tr><th>Konfiguracja</th><th>Zakup</th><th>Brutto</th><th></th></tr></thead><tbody>
+        ${cart.map(c => `<tr><td><b>${c.name}</b>${c.subsidy ? `<div class="meta">dotacja: ${UI.fmt(c.subsidy)}</div>` : ""}</td>
+        <td>${c.mode === "install" ? "z montażem" : "sprzęt"}</td><td>${UI.fmt(c.brutto)}</td>
+        <td><button class="btn small danger" onclick="del('${c.id}')">Usuń</button></td></tr>`).join("")}
+      </tbody></table>`
+    : `<div class="meta">Koszyk jest pusty. <a href="kalkulator.html" style="text-decoration:underline">Przejdź do kalkulatora</a>.</div>`;
+
+  const netto = cart.reduce((s, c) => s + (c.netto || 0), 0);
+  const brutto = cart.reduce((s, c) => s + (c.brutto || 0), 0);
+  document.getElementById("sum").innerHTML = `
+    <b>Podsumowanie</b>
+    <div class="sum-line"><span>Pozycje</span><b>${cart.length}</b></div>
+    <div class="sum-line"><span>Netto</span><b>${UI.fmt2(netto)}</b></div>
+    <div class="sum-line"><span>VAT</span><b>${UI.fmt2(brutto - netto)}</b></div>
+    <div class="sum-line total"><span>Brutto</span><span>${UI.fmt(brutto)}</span></div>
+    <div class="hint">Ceny z konfiguratora. Ostateczna wycena po weryfikacji technicznej.</div>`;
+
+  const orders = Store.getOrders();
+  document.getElementById("orders").innerHTML = orders.length
+    ? `<table class="tbl"><thead><tr><th>Numer</th><th>Data</th><th>Kwota</th><th>Status</th></tr></thead><tbody>
+      ${orders.map(o => `<tr><td>${o.id}</td><td>${new Date(o.created).toLocaleDateString("pl-PL")}</td>
+      <td>${UI.fmt(o.brutto)}</td><td><span class="tag">${o.status}</span></td></tr>`).join("")}</tbody></table>`
+    : `<div class="meta">Brak zamówień.</div>`;
+}
+function del(id) { Store.removeFromCart(id); document.getElementById("cartCount").textContent = UI.cartCount(); paint(); }
+function checkout() {
+  const cart = Store.get("cart", []);
+  if (!cart.length) { UI.toast("Koszyk jest pusty.", true); return; }
+  const name = document.getElementById("f_name").value.trim();
+  const email = document.getElementById("f_email").value.trim();
+  const phone = document.getElementById("f_phone").value.trim();
+  if (name.length < 3 || !email.includes("@") || phone.length < 9) { UI.toast("Uzupełnij imię, e-mail i telefon.", true); return; }
+  const brutto = cart.reduce((s, c) => s + c.brutto, 0);
+  const netto = cart.reduce((s, c) => s + (c.netto || 0), 0);
+  const order = Store.addOrder({ customer: { name, email, phone, address: document.getElementById("f_addr").value.trim() },
+    items: cart, netto, brutto });
+  Store.clearCart();
+  document.getElementById("cartCount").textContent = 0;
+  UI.toast("Zamówienie " + order.id + " przyjęte.");
+  paint();
+}
+window.del = del; window.checkout = checkout;
+paint();
+</script>
+</body></html>

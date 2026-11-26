@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel administratora | SolarStore</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css"><link rel="stylesheet" href="assets/nex.css"></head>
+<body>
+<main class="wrap section">
+  <h2>Panel administratora</h2>
+  <p class="sub">Zmiany zapisują się w przeglądarce i od razu działają w kalkulatorze. Ceny netto.</p>
+  <div class="tabs">
+    <div class="tab active" data-tab="products" onclick="tab('products')">Produkty</div>
+    <div class="tab" data-tab="kits" onclick="tab('kits')">Zestawy</div>
+    <div class="tab" data-tab="subsidies" onclick="tab('subsidies')">Dotacje</div>
+    <div class="tab" data-tab="orders" onclick="tab('orders')">Zamówienia</div>
+  </div>
+  <div id="view"></div>
+  <div class="panel" style="margin-top:20px">
+    <h3>Dane</h3>
+    <div class="row">
+      <button class="btn small" onclick="exportJSON()">Eksport JSON</button>
+      <label class="btn small light" style="border:1px solid #cbd5e1;cursor:pointer">Import JSON<input type="file" accept=".json" style="display:none" onchange="importJSON(this)"></label>
+      <button class="btn small danger" onclick="resetAll()">Przywróć dane demo</button>
+    </div>
+  </div>
+</main>
+<script src="assets/data.js"></script><script src="assets/engine.js"></script>
+<script src="assets/store.js"></script><script src="assets/ui.js"></script>
+<script>
+UI.chrome("admin.html");
+let current = "products";
+function tab(name) {
+  current = name;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+  paint();
+}
+window.tab = tab;
+
+function paint() {
+  const db = UI.db();
+  const v = document.getElementById("view");
+  if (current === "products") {
+    v.innerHTML = `<div class="panel"><table class="tbl"><thead><tr>
+      <th>Typ</th><th>Produkt</th><th>Cena netto</th><th>Stan</th><th>Aktywny</th></tr></thead><tbody>
+      ${db.products.map(p => `<tr>
+        <td>${p.type}</td><td><b>${p.brand || ""} ${p.model || ""}</b></td>
+        <td><input type="number" style="max-width:120px" value="${p.price || p.pricePerKwp || p.pricePerM || 0}" onchange="setP('${p.id}','${p.price ? "price" : p.pricePerKwp ? "pricePerKwp" : "pricePerM"}',this.value)"></td>
+        <td><input type="number" style="max-width:90px" value="${p.stock || 0}" onchange="setP('${p.id}','stock',this.value)"></td>
+        <td><input type="checkbox" ${p.active !== false ? "checked" : ""} onchange="setP('${p.id}','active',this.checked)"></td>
+      </tr>`).join("")}</tbody></table></div>`;
+  }
+  if (current === "kits") {
+    v.innerHTML = `<div class="panel"><table class="tbl"><thead><tr>
+      <th>Zestaw</th><th>PV</th><th>Magazyn</th><th>Aktywny</th><th>Bestseller</th><th>Promocja</th></tr></thead><tbody>
+      ${db.kits.map(k => `<tr><td><b>${k.name}</b></td><td>${k.pvKwp} kWp</td><td>${k.storageKwh} kWh</td>
+        <td><input type="checkbox" ${k.active !== false ? "checked" : ""} onchange="setK('${k.id}','active',this.checked)"></td>
+        <td><input type="checkbox" ${k.bestseller ? "checked" : ""} onchange="setK('${k.id}','bestseller',this.checked)"></td>
+        <td><input type="checkbox" ${k.promo ? "checked" : ""} onchange="setK('${k.id}','promo',this.checked)"></td></tr>`).join("")}
+      </tbody></table></div>`;
+  }
+  if (current === "subsidies") {
+    v.innerHTML = `<div class="panel"><table class="tbl"><thead><tr>
+      <th>Program</th><th>Status</th><th>%</th><th>Limit</th><th>Koniec</th></tr></thead><tbody>
+      ${db.subsidies.map(s => `<tr><td><b>${s.name}</b></td>
+        <td><select onchange="setS('${s.id}','status',this.value)" style="max-width:150px">
+          ${["aktywny","zakonczony","planowany"].map(x => `<option ${s.status === x ? "selected" : ""}>${x}</option>`).join("")}</select></td>
+        <td><input type="number" style="max-width:80px" value="${s.percent}" onchange="setS('${s.id}','percent',this.value)"></td>
+        <td><input type="number" style="max-width:120px" value="${s.maxAmount}" onchange="setS('${s.id}','maxAmount',this.value)"></td>
+        <td><input type="date" value="${s.end}" onchange="setS('${s.id}','end',this.value)"></td></tr>`).join("")}
+      </tbody></table></div>`;
+  }
+  if (current === "orders") {
+    const orders = Store.getOrders();
+    v.innerHTML = `<div class="panel">${orders.length ? `<table class="tbl"><thead><tr>
+      <th>Numer</th><th>Klient</th><th>Kwota</th><th>Status</th><th>Płatność</th></tr></thead><tbody>
+      ${orders.map(o => `<tr><td>${o.id}</td><td>${o.customer.name}<div class="meta">${o.customer.email}</div></td>
+        <td>${UI.fmt(o.brutto)}</td>
+        <td><select onchange="setO('${o.id}','status',this.value)">${["nowe","w_weryfikacji","zaakceptowane","w_realizacji","zakonczone","anulowane"].map(x => `<option ${o.status === x ? "selected" : ""}>${x}</option>`).join("")}</select></td>
+        <td><select onchange="setO('${o.id}','payment',this.value)">${["oczekuje","zaliczka","oplacone","zwrot"].map(x => `<option ${o.payment === x ? "selected" : ""}>${x}</option>`).join("")}</select></td></tr>`).join("")}
+      </tbody></table>` : `<div class="meta">Brak zamówień.</div>`}</div>`;
+  }
+}
+function setP(id, field, val) { Store.setOverride("products", id, { [field]: field === "active" ? val : Number(val) }); UI.toast("Zapisano produkt."); }
+function setK(id, field, val) { Store.setOverride("kits", id, { [field]: val }); UI.toast("Zapisano zestaw."); }
+function setS(id, field, val) { Store.setOverride("subsidies", id, { [field]: field === "status" || field === "end" ? val : Number(val) }); UI.toast("Zapisano program."); }
+function setO(id, field, val) { Store.updateOrder(id, { [field]: val }); UI.toast("Zapisano zamówienie."); paint(); }
+window.setP = setP; window.setK = setK; window.setS = setS; window.setO = setO;
+
+function exportJSON() {
+  const data = { overrides: Store.overrides(), custom: Store.get("custom", {}), orders: Store.getOrders() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "solarstore-export.json"; a.click();
+}
+function importJSON(input) {
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { const d = JSON.parse(r.result); Store.set("overrides", d.overrides || {}); Store.set("custom", d.custom || {}); Store.set("orders", d.orders || []); UI.toast("Zaimportowano dane."); paint(); } catch (e) { UI.toast("Niepoprawny plik.", true); } };
+  r.readAsText(f);
+}
+function resetAll() { localStorage.removeItem("solarstore_v1"); UI.toast("Przywrócono dane demo."); paint(); }
+window.exportJSON = exportJSON; window.importJSON = importJSON; window.resetAll = resetAll;
+paint();
+</script>
+</body></html>

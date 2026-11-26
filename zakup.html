@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montaż i cena | SolarStore</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css"><link rel="stylesheet" href="assets/nex.css"></head>
+<body>
+<div id="hdr"></div>
+<div class="wizard">
+  <div class="progress"><span>Krok 2 z 2</span><span class="bar"><i style="width:100%"></i></span><span>Zakup</span></div>
+  <h1 class="q">Z montażem czy sam sprzęt?</h1>
+  <p class="qsub">Teraz decydujesz o usłudze. Cena przelicza się natychmiast.</p>
+
+  <div class="pick2">
+    <div class="pick" id="pickInstall" onclick="setMode('install')">
+      <span class="chip">Kompletna usługa</span>
+      <h3 style="margin-top:10px">Kupuję z montażem</h3>
+      <p>Montaż, uruchomienie, pomiary i transport w cenie. Zasilanie awaryjne wliczone.</p>
+      <ul><li>Certyfikowana ekipa</li><li>Uruchomienie i szkolenie</li><li>Backup UPS obowiązkowy</li><li>Gwarancja na wykonanie</li></ul>
+    </div>
+    <div class="pick" id="pickHardware" onclick="setMode('hardware')">
+      <span class="chip">Tylko urządzenia</span>
+      <h3 style="margin-top:10px">Kupuję sam sprzęt</h3>
+      <p>Bez montażu i bez dojazdu. Montaż organizujesz po swojej stronie.</p>
+      <ul><li>Najniższa cena</li><li>Pełna specyfikacja w ofercie</li><li>UPS opcjonalny</li><li>Wsparcie przy uruchomieniu</li></ul>
+    </div>
+  </div>
+
+  <div id="upsRow" style="margin-top:18px"></div>
+  <div id="errors"></div>
+
+  <h2 style="font-size:22px;letter-spacing:-.5px;margin:34px 0 12px">Podsumowanie</h2>
+  <div class="sumbox" id="summary"></div>
+
+  <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap" class="no-print">
+    <button class="btn green" onclick="addCart()">Dodaj do koszyka</button>
+    <button class="btn line" onclick="window.print()">Pobierz ofertę PDF</button>
+    <a class="btn line" href="konfigurator.html">Zmień sprzęt</a>
+  </div>
+  <div class="muted" style="margin-top:14px">Ceny netto. VAT 23% na sprzęt, 8% na montaż w budownictwie jednorodzinnym. Dotacja szacunkowa.</div>
+</div>
+<div id="ftr"></div>
+<script src="assets/data.js"></script><script src="assets/engine.js"></script>
+<script src="assets/store.js"></script><script src="assets/ui.js"></script>
+<script>
+UI.chrome("zakup.html");
+const db = UI.db();
+const _db0 = Store.mergedDB(DB);
+const cfg = Object.assign({ setId: _db0.sets[0].id, variantId: _db0.sets[0].variants[0].id, mode: "install", ups: true, subsidyId: "d0" }, Store.get("cfg", {}));;
+
+function r() { return SolarEngine.compute(db, cfg); }
+function setMode(m) { cfg.mode = m; cfg.ups = (m === "install"); Store.set("cfg", cfg); paint(); }
+function setUps(v) { cfg.ups = v; Store.set("cfg", cfg); paint(); }
+function setSub(v) { cfg.subsidyId = v; Store.set("cfg", cfg); paint(); }
+window.setMode = setMode; window.setUps = setUps; window.setSub = setSub;
+
+function paint() {
+  document.getElementById("pickInstall").classList.toggle("sel", cfg.mode === "install");
+  document.getElementById("pickHardware").classList.toggle("sel", cfg.mode === "hardware");
+  const res = r();
+  const locked = cfg.mode === "install";
+  document.getElementById("upsRow").innerHTML = `
+    <div class="opt" style="cursor:default">
+      <div class="t"><b>Zasilanie awaryjne (UPS)</b><span>${locked ? "Obowiązkowe przy zakupie z montażem" : "Opcjonalne przy samym sprzęcie"}</span></div>
+      <div class="p"><label style="display:flex;gap:8px;align-items:center;font-weight:600">
+        <input type="checkbox" ${cfg.ups ? "checked" : ""} ${locked ? "disabled" : ""} onchange="setUps(this.checked)"> ${cfg.ups ? "w cenie" : "bez UPS"}</label></div>
+    </div>`;
+  document.getElementById("errors").innerHTML = res.errors.length ? `<div class="err">${res.errors.join("<br>")}</div>` : "";
+
+  document.getElementById("summary").innerHTML = `
+    ${res.items.map(i => `<div class="sline"><span>${i.name}${i.qty > 1 ? " × " + i.qty : ""}</span><b>${UI.fmt2(i.net)}</b></div>`).join("")}
+    <div class="sline"><span>Netto</span><b>${UI.fmt2(res.totals.netto)}</b></div>
+    <div class="sline"><span>VAT</span><b>${UI.fmt2(res.totals.vat)}</b></div>
+    <div class="stotal"><span>Brutto</span><b>${UI.fmt(res.totals.brutto)}</b></div>
+    <div style="margin-top:14px">
+      <label class="muted" for="sub">Program dotacji</label>
+      <select id="sub" onchange="setSub(this.value)" style="width:100%;padding:10px 12px;border:1px solid #cfd6de;border-radius:9px;margin-top:6px;font-family:inherit;font-size:14px">
+        <option value="">Bez dotacji</option>
+        ${db.subsidies.filter(s => s.status === "aktywny").map(s => `<option value="${s.id}" ${cfg.subsidyId === s.id ? "selected" : ""}>${s.name}</option>`).join("")}
+      </select>
+    </div>
+    ${res.subsidy.amount ? `<div class="sline" style="margin-top:12px"><span>Dotacja ${(db.subsidies.find(s=>s.id===res.subsidy.programId)||{}).name || ""}</span><b style="color:#0b6b3f">− ${UI.fmt(res.subsidy.amount)}</b></div>
+      <div class="stotal"><span>Po dotacji</span><b>${UI.fmt(res.afterSubsidy)}</b></div>` : ""}
+    <div class="sline" style="margin-top:10px"><span>Oszczędności rocznie</span><b>${UI.fmt(res.savings)}</b></div>
+    ${res.payback ? `<div class="sline"><span>Prosty zwrot</span><b>${res.payback} lat</b></div>` : ""}
+    <div class="muted" style="margin-top:10px">${res.subsidy.note || ""}</div>`;
+  window.__res = res;
+}
+function addCart() {
+  const res = window.__res;
+  if (!res.valid) { UI.toast("Popraw konfigurację przed dodaniem.", true); return; }
+  Store.addToCart({ name: "Zestaw: " + res.set.name + " · " + res.battery.kwh + " kWh",
+    mode: cfg.mode, netto: res.totals.netto, brutto: res.totals.brutto, subsidy: res.subsidy.amount || 0, config: cfg });
+  UI.toast("Dodano do koszyka.");
+  if (window.__BUNDLE) { UI.toast("Dodano do koszyka (wersja demo)."); } else { location.href = "koszyk.html"; }
+}
+window.addCart = addCart; window.__zakupPaint = paint;
+paint();
+</script>
+</body></html>
